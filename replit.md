@@ -1,6 +1,6 @@
-# [Project name]
+# Nightshift Event Face Attendance
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An on-device event door console that matches live camera faces against an attendee photo folder and exports confirmed check-ins to Excel.
 
 ## Run & Operate
 
@@ -9,7 +9,6 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
@@ -22,15 +21,22 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/event-face-attendance/` — the deployable single-page attendance console
+- `artifacts/event-face-attendance/src/App.tsx` — camera flow, local face indexing/matching, attendance state, and workbook export
+- `artifacts/event-face-attendance/src/index.css` — Nightshift visual language and responsive layout
+- `lib/api-spec/openapi.yaml` — shared API contract for the workspace API server (not used by the local-first attendance flow)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Face embeddings and camera matching run in the browser; attendee photos and the live stream are not uploaded by the app.
+- The attendance log uses browser storage for the first build, with a local Excel workbook export for event operators.
+- The browser face runtime uses the CPU backend explicitly so it works in preview and on laptops without WebGL.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Operators load a folder of attendee reference photos and the app infers attendee names from filenames.
+- The app indexes detectable faces, opens a camera checkpoint, matches live faces against the local reference library, prevents duplicate check-ins, and records timestamps/confidence.
+- Operators can search, remove, clear, and export the session attendance log as an `.xlsx` workbook.
 
 ## User preferences
 
@@ -38,7 +44,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- A first load fetches browser face-model weights from the configured CDN; the camera should be opened only after the runtime and reference indexing show ready.
+- Use one clear face per attendee photo and a consistent filename such as `First_Last.jpg` for reliable matching and names.
 
 ## Pointers
 

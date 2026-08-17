@@ -1,0 +1,1 @@
+- [Browser face-runtime fallback](browser-face-runtime.md) — explicitly select CPU inference because preview/event laptops may not support WebGL.

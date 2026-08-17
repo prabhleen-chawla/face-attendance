@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Event Face Attendance"
+description = "A futuristic browser-based event attendance system that loads attendee photos, recognizes faces from a live camera, and exports attendance records to Excel without sending biometric images to a server."
+version = "1.0.0"
+id = "artifacts/event-face-attendance"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24733
+
+[services.development]
+run = "pnpm --filter @workspace/event-face-attendance run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/event-face-attendance", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/event-face-attendance/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24733"
+BASE_PATH = "/"
