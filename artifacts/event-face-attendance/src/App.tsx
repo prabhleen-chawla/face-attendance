@@ -131,17 +131,20 @@ function App() {
           setBackend: (backend: string) => Promise<boolean>;
           ready: () => Promise<void>;
         };
-        await runtime.setBackend('cpu');
+        const probeCanvas = document.createElement('canvas');
+        const hasWebGL = Boolean(probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl'));
+        const accelerated = hasWebGL ? await runtime.setBackend('webgl').catch(() => false) : false;
+        if (!accelerated) await runtime.setBackend('cpu');
         await runtime.ready();
         const modelUrl = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
         await Promise.all([
-          faceapi.nets.ssdMobilenetv1.loadFromUri(modelUrl),
-          faceapi.nets.faceLandmark68Net.loadFromUri(modelUrl),
+          faceapi.nets.tinyFaceDetector.loadFromUri(modelUrl),
+          faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelUrl),
           faceapi.nets.faceRecognitionNet.loadFromUri(modelUrl),
         ]);
         if (!cancelled) {
           setEngineState('ready');
-          setEngineMessage('Local recognition runtime ready');
+          setEngineMessage(`${accelerated ? 'Accelerated' : 'Quick CPU'} recognition runtime ready`);
         }
       } catch {
         if (!cancelled) {
@@ -203,8 +206,8 @@ function App() {
     scanBusyRef.current = true;
     try {
       const result = await faceapi
-        .detectSingleFace(videoRef.current, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.55 }))
-        .withFaceLandmarks()
+        .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }))
+        .withFaceLandmarks(true)
         .withFaceDescriptor();
       if (!result) {
         setScanState('scanning');
@@ -358,8 +361,8 @@ function App() {
         image.src = reference.imageUrl;
         await image.decode();
         const result = await faceapi
-          .detectSingleFace(image, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.55 }))
-          .withFaceLandmarks()
+          .detectSingleFace(image, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }))
+          .withFaceLandmarks(true)
           .withFaceDescriptor();
         indexedReferences.push(result ? { ...reference, descriptor: result.descriptor } : reference);
         indexed += 1;
